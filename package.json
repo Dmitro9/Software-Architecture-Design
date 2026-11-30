@@ -9,10 +9,17 @@
     "test:api": "tsc && node --test dist/tests/api.test.js",
     "test:contract": "tsc && node --test dist/tests/contract-consumer.test.js dist/tests/contract-provider.test.js",
     "test": "tsc && node --test dist/tests/booking.test.js dist/tests/saga.test.js dist/tests/api.test.js dist/tests/contract-consumer.test.js dist/tests/contract-provider.test.js",
-    "evaluate": "tsc && node dist/evaluation/evaluate.js"
+    "evaluate": "tsc && node dist/evaluation/evaluate.js",
+    "test:eda": "tsc && node --test dist/tests/eda.test.js"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "amqplib": "^2.4.3",
+    "better-sqlite3": "^13.2.0"
   }
 }

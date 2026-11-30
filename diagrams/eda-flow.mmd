@@ -1,0 +1,14 @@
+flowchart LR
+    Pub["Booking Publisher\n(Publisher Confirms)"]
+    Ex["RabbitMQ Exchange\ncampusroom.events (direct, durable)"]
+    Q["Main Queue\ncampusroom.bookings.q (durable)"]
+    DLQ["Dead-Letter Queue\ncampusroom.bookings.dlq (durable)"]
+    Cons["NotificationConsumer\n(Manual ACK, Retry <= 3)"]
+    DB[("SQLite Storage\nprocessed_events + notifications\n(1 ACID transaction)")]
+
+    Pub -- "BookingCreated\n(persistent)" --> Ex
+    Ex -- "routingKey: booking.created" --> Q
+    Q -- "deliver" --> Cons
+    Cons -- "atomic commit\n(event_id + result)" --> DB
+    Cons -- "ACK (after commit)" --> Q
+    Cons -- "invalid / retries exhausted" --> DLQ

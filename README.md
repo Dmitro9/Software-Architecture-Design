@@ -122,3 +122,37 @@ npm run evaluate       # багатометриковий розрахунок �
 npm run test:api       # тести REST API ЛР 5 (4 тести)
 npm run test:contract  # контрактні тести consumer + provider ЛР 5 (2 тести)
 npm test               # запуск усіх тестів проєкту разом
+```
+---
+## Лабораторна робота №6: Подійна взаємодія та ідемпотентна обробка повідомлень
+
+- `docker-compose.yml` — локальний стенд RabbitMQ (`rabbitmq:3.13-management`).
+- `docs/06-event-driven-and-idempotency.md` — схема події `BookingCreated` (v1.0), вимоги до порядку, межі гарантій, аналіз ризику Dual-Write та Transactional Outbox.
+- `docs/adr/0005-rabbitmq-vs-kafka.md` — ADR-0005: порівняння RabbitMQ та Apache Kafka.
+- `diagrams/eda-flow.mmd` — діаграма подійної взаємодії (Mermaid).
+- `src/eda/` — схема й валідатор подій (`event-schema.ts`), атомарне сховище SQLite (`storage.ts`), публікатор із publisher confirms (`publisher.ts`) та ідемпотентний споживач із manual ACK, retry і DLQ (`consumer.ts`).
+- `src/tests/eda.test.ts` — 5 перевірок: успішна обробка, дублікат `event_id`, збій до commit + retry, зупинка після commit до ACK + перезапуск споживача, невалідне повідомлення в DLQ.
+
+---
+
+## Версії інструментів
+
+- **Node.js:** `v20+`
+- **TypeScript:** `^5.7.0`
+- **OpenAPI:** `3.1.1`
+- **RabbitMQ:** `3.13-management` (Docker Compose)
+- **Бібліотеки ЛР 6:** `amqplib`, `better-sqlite3`
+
+## Команди локального запуску
+
+```bash
+npm install
+npm run test:domain    # тести ЛР 2 (5 тестів)
+npm run test:saga      # тести ЛР 3 (4 тести)
+npm run evaluate       # багатометриковий розрахунок ЛР 4
+npm run test:api       # тести REST API ЛР 5 (4 тести)
+npm run test:contract  # контрактні тести ЛР 5 (2 тести)
+
+# Для ЛР 6 (потрібен запущений Docker):
+docker compose up -d
+npm run test:eda       # 5 перевірок RabbitMQ + SQLite
