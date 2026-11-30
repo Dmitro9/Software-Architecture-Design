@@ -10,7 +10,9 @@
     "test:contract": "tsc && node --test dist/tests/contract-consumer.test.js dist/tests/contract-provider.test.js",
     "test": "tsc && node --test dist/tests/booking.test.js dist/tests/saga.test.js dist/tests/api.test.js dist/tests/contract-consumer.test.js dist/tests/contract-provider.test.js",
     "evaluate": "tsc && node dist/evaluation/evaluate.js",
-    "test:eda": "tsc && node --test dist/tests/eda.test.js"
+    "test:eda": "tsc && node --test dist/tests/eda.test.js",
+    "test:gateway": "tsc && node --test dist/tests/gateway.test.js",
+    "bench:gateway": "tsc && node dist/gateway/benchmark.js"
   },
   "devDependencies": {
     "@types/amqplib": "^0.10.8",

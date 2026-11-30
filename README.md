@@ -152,7 +152,47 @@ npm run test:saga      # тести ЛР 3 (4 тести)
 npm run evaluate       # багатометриковий розрахунок ЛР 4
 npm run test:api       # тести REST API ЛР 5 (4 тести)
 npm run test:contract  # контрактні тести ЛР 5 (2 тести)
+```
+---
 
 # Для ЛР 6 (потрібен запущений Docker):
 docker compose up -d
 npm run test:eda       # 5 перевірок RabbitMQ + SQLite
+
+## Лабораторна робота №7: API Gateway та захист від каскадних відмов
+
+- `docs/07-gateway-and-resilience.md` — межі компонентів, маршрути, приклад Mobile BFF-відповіді, параметри timeout, deadline, retry+jitter, circuit breaker і rate limiting.
+- `docs/adr/0006-resilience-tradeoffs.md` — ADR-0006 про компроміс між швидкою відмовою, навантаженням і шансом відновлення.
+- `diagrams/gateway-architecture.mmd` — схема API Gateway та керованої залежності.
+- `src/gateway/dependency-stub.ts` — керована HTTP-заглушка `RoomSensorStub`.
+- `src/gateway/resilience.ts` — реалізація `CircuitBreaker`, `FixedWindowRateLimiter` і `fetchWithResilience`.
+- `src/gateway/gateway-server.ts` — локальний API Gateway перед API з ЛР 5.
+- `src/gateway/benchmark.ts` — порівняння 30 запитів до та після захисту.
+- `src/tests/gateway.test.ts` — 5 сценаріїв стійкості + перевірка відсутності автоматичного retry для `POST`.
+
+---
+
+## Версії інструментів
+
+- **Node.js:** `v20+`
+- **TypeScript:** `^5.7.0`
+- **OpenAPI:** `3.1.1`
+- **RabbitMQ:** `3.13-management` (Docker Compose)
+
+## Команди локального запуску та скидання стану
+
+```bash
+npm install
+npm run test:domain    # ЛР 2: тести доменного ядра (5 тестів)
+npm run test:saga      # ЛР 3: тести Saga (4 тести)
+npm run evaluate       # ЛР 4: багатометриковий розрахунок
+npm run test:api       # ЛР 5: тести REST API (4 тести)
+npm run test:contract  # ЛР 5: контрактні тести (2 тести)
+
+# ЛР 6 (потрібен Docker):
+docker compose up -d
+npm run test:eda       # 5 перевірок RabbitMQ + SQLite
+
+# ЛР 7 (стан заглушки, breaker і rate limiter скидається автоматично в beforeEach):
+npm run test:gateway   # 6 перевірок API Gateway і стійкості
+npm run bench:gateway  # порівняння 30 запитів ДО та ПІСЛЯ захисту

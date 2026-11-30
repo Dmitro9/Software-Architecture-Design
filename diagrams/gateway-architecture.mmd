@@ -1,0 +1,10 @@
+flowchart LR
+    Client["Client\n(x-client-id, x-request-id)"]
+    GW["Local API Gateway\nRate Limit | Request ID\nRetry+Jitter | Circuit Breaker"]
+    API["Bookings API (Lab 5)\n(Доменне ядро)"]
+    Stub["RoomSensorStub\n(Керована залежність:\nзатримка / 503 / лічильник)"]
+
+    Client -- "GET /gw/rooms/:id/availability" --> GW
+    Client -- "POST /gw/bookings (без retry)" --> GW
+    GW -- "Timeout + Deadline + Retry + CB\n(x-request-id)" --> Stub
+    GW -- "Direct proxy (без retry)\n(x-request-id)" --> API
