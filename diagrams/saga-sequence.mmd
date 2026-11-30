@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    participant Client
+    participant Orch as BookingSagaOrchestrator
+    participant Room as RoomSlotParticipant
+    participant Notif as NotificationParticipant
+
+    Client->>Orch: execute(saga_id, bookingData)
+    Orch->>Room: ReserveRoomSlot (saga_id, op_1)
+    Room-->>Orch: OK (slot reserved)
+
+    Orch->>Notif: ScheduleConfirmation (saga_id, op_2)
+    alt Успіх кроку 2
+        Notif-->>Orch: OK (notification scheduled)
+        Orch-->>Client: COMPLETED
+    else Відмова кроку 2
+        Notif-->>Orch: ERROR (service unavailable)
+        Orch->>Room: ReleaseRoomSlot (saga_id, op_comp_1)
+        alt Успіх компенсації
+            Room-->>Orch: OK (slot released)
+            Orch-->>Client: COMPENSATED
+        else Помилка компенсації
+            Room-->>Orch: ERROR (temporary failure)
+            Orch-->>Client: COMPENSATION_PENDING
+            Note over Orch,Room: Повторна спроба (retryCompensation)
+            Orch->>Room: ReleaseRoomSlot (saga_id, op_comp_1)
+            Room-->>Orch: OK (slot released)
+            Orch-->>Client: COMPENSATED
+        end
+    end

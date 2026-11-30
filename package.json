@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test dist/tests/booking.test.js"
+    "test:domain": "tsc && node --test dist/tests/booking.test.js",
+    "test:saga": "tsc && node --test dist/tests/saga.test.js",
+    "test": "tsc && node --test dist/tests/booking.test.js dist/tests/saga.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
