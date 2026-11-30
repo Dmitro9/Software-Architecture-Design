@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph Untrusted ["Недовірена зона (Client)"]
+        U1["student-1 (role: student)"]
+        U2["student-2 (role: student)"]
+        Adm["admin-1 (role: admin)"]
+    end
+
+    subgraph Edge ["Межа довіри 1: API Gateway (127.0.0.1)"]
+        GW["Rate Limit + x-request-id\n(Не скасовує авторизацію в API)"]
+    end
+
+    subgraph App ["Межа довіри 2: Bookings API (Власник даних)"]
+        AuthN["1. Автентифікація (JWT Verify:\nHS256, iss, aud, exp -> sub, role)"]
+        AuthZ["2. Авторизація (RBAC + Ownership:\nbooking.userId === sub || role === admin)"]
+        Core["Domain Core (Booking, TimeSlot)\n+ BookingRepository"]
+    end
+
+    U1 & U2 & Adm -- "Authorization: Bearer <JWT>" --> GW
+    GW --> AuthN
+    AuthN -- "401 якщо невалідний" --> GW
+    AuthN --> AuthZ
+    AuthZ -- "403 якщо чужий об'єкт / роль" --> GW
+    AuthZ --> Core

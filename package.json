@@ -12,7 +12,9 @@
     "evaluate": "tsc && node dist/evaluation/evaluate.js",
     "test:eda": "tsc && node --test dist/tests/eda.test.js",
     "test:gateway": "tsc && node --test dist/tests/gateway.test.js",
-    "bench:gateway": "tsc && node dist/gateway/benchmark.js"
+    "bench:gateway": "tsc && node dist/gateway/benchmark.js",
+    "test:auth": "tsc && node --test dist/tests/auth.test.js",
+    "exp:sensitivity": "tsc && node dist/gateway/sensitivity-experiment.js"
   },
   "devDependencies": {
     "@types/amqplib": "^0.10.8",
@@ -22,6 +24,7 @@
   },
   "dependencies": {
     "amqplib": "^2.4.3",
-    "better-sqlite3": "^13.2.0"
+    "better-sqlite3": "^13.2.0",
+    "jose": "^6.2.19"
   }
 }
