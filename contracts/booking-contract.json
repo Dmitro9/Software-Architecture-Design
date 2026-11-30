@@ -1,0 +1,78 @@
+{
+  "consumer": "CampusRoom-WebClient",
+  "provider": "CampusRoom-BookingsAPI",
+  "interactions": [
+    {
+      "description": "Створення бронювання повертає 201 та повний об'єкт BookingResponse",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "id": "bk-contract-1",
+          "roomId": "room-101",
+          "userId": "user-42",
+          "start": "2026-12-10T10:00:00.000Z",
+          "end": "2026-12-10T11:30:00.000Z"
+        }
+      },
+      "expectedResponse": {
+        "status": 201,
+        "requiredFields": {
+          "id": "string",
+          "roomId": "string",
+          "userId": "string",
+          "start": "string",
+          "end": "string",
+          "durationMinutes": "number",
+          "status": "string"
+        },
+        "exactValues": {
+          "id": "bk-contract-1",
+          "status": "CONFIRMED",
+          "durationMinutes": 90
+        }
+      }
+    },
+    {
+      "description": "Отримання бронювання повертає 200 та статус CONFIRMED",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/bk-contract-1"
+      },
+      "expectedResponse": {
+        "status": 200,
+        "requiredFields": {
+          "id": "string",
+          "roomId": "string",
+          "status": "string",
+          "durationMinutes": "number"
+        },
+        "exactValues": {
+          "id": "bk-contract-1",
+          "status": "CONFIRMED"
+        }
+      }
+    },
+    {
+      "description": "Скасування бронювання повертає 200 та статус CANCELLED",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/bk-contract-1/cancel",
+        "body": {
+          "now": "2026-12-10T09:00:00.000Z"
+        }
+      },
+      "expectedResponse": {
+        "status": 200,
+        "requiredFields": {
+          "id": "string",
+          "status": "string"
+        },
+        "exactValues": {
+          "id": "bk-contract-1",
+          "status": "CANCELLED"
+        }
+      }
+    }
+  ]
+}

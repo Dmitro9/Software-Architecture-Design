@@ -6,7 +6,9 @@
     "build": "tsc",
     "test:domain": "tsc && node --test dist/tests/booking.test.js",
     "test:saga": "tsc && node --test dist/tests/saga.test.js",
-    "test": "tsc && node --test dist/tests/booking.test.js dist/tests/saga.test.js",
+    "test:api": "tsc && node --test dist/tests/api.test.js",
+    "test:contract": "tsc && node --test dist/tests/contract-consumer.test.js dist/tests/contract-provider.test.js",
+    "test": "tsc && node --test dist/tests/booking.test.js dist/tests/saga.test.js dist/tests/api.test.js dist/tests/contract-consumer.test.js dist/tests/contract-provider.test.js",
     "evaluate": "tsc && node dist/evaluation/evaluate.js"
   },
   "devDependencies": {

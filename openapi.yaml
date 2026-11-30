@@ -1,0 +1,162 @@
+openapi: 3.1.1
+info:
+  title: CampusRoom Bookings API
+  version: 1.0.0
+  description: REST API адаптер до доменного ядра CampusRoom (ресурс bookings).
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/bookings:
+    post:
+      summary: Створення нового бронювання
+      operationId: createBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              \$ref: "#/components/schemas/CreateBookingRequest"
+      responses:
+        "201":
+          description: Бронювання успішно створено
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/BookingResponse"
+        "400":
+          description: Некоректні вхідні дані або порушення інваріанта TimeSlot
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+  /api/bookings/{id}:
+    get:
+      summary: Отримання бронювання за ідентифікатором
+      operationId: getBooking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Дані бронювання
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/BookingResponse"
+        "404":
+          description: Бронювання не знайдено
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+  /api/bookings/{id}/cancel:
+    post:
+      summary: Скасування активного бронювання
+      operationId: cancelBooking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                now:
+                  type: string
+                  format: date-time
+                  description: Опційний час запиту для детермінованого тестування
+      responses:
+        "200":
+          description: Бронювання скасовано
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/BookingResponse"
+        "404":
+          description: Бронювання не знайдено
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Конфлікт стану або порушення політики скасування (менш ніж за 15 хв)
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    CreateBookingRequest:
+      type: object
+      required: [id, roomId, userId, start, end]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          examples: ["bk-101"]
+        roomId:
+          type: string
+          minLength: 1
+          examples: ["room-101"]
+        userId:
+          type: string
+          minLength: 1
+          examples: ["user-42"]
+        start:
+          type: string
+          format: date-time
+          examples: ["2026-12-10T10:00:00.000Z"]
+        end:
+          type: string
+          format: date-time
+          examples: ["2026-12-10T11:30:00.000Z"]
+    BookingResponse:
+      type: object
+      required: [id, roomId, userId, start, end, durationMinutes, status]
+      properties:
+        id:
+          type: string
+          examples: ["bk-101"]
+        roomId:
+          type: string
+          examples: ["room-101"]
+        userId:
+          type: string
+          examples: ["user-42"]
+        start:
+          type: string
+          format: date-time
+          examples: ["2026-12-10T10:00:00.000Z"]
+        end:
+          type: string
+          format: date-time
+          examples: ["2026-12-10T11:30:00.000Z"]
+        durationMinutes:
+          type: integer
+          minimum: 30
+          maximum: 240
+          examples: [90]
+        status:
+          type: string
+          enum: [CONFIRMED, CANCELLED, COMPLETED]
+          examples: ["CONFIRMED"]
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          examples: ["InvalidStateTransitionError"]
+        message:
+          type: string
+          examples: ["Неможливо скасувати бронювання у статусі CANCELLED."]

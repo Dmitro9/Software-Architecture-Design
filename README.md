@@ -90,3 +90,35 @@ npm run test:domain   # тести ЛР 2 (5 тестів)
 npm run test:saga     # тести ЛР 3 (4 тести + журнали станів)
 npm test              # запуск усіх тестів (9 тестів)
 npm run evaluate      # багатометриковий розрахунок ЛР 4
+```
+---
+
+## Лабораторна робота №5: Проєктування API та перевірка контрактів
+
+- `openapi.yaml` — специфікація REST API у форматі OpenAPI 3.1.1 для ресурсу `bookings` (`POST /api/bookings`, `GET /api/bookings/{id}`, `POST /api/bookings/{id}/cancel`).
+- `docs/adr/0004-rest-api-style.md` — порівняння REST, gRPC і GraphQL та обґрунтування вибору REST.
+- `contracts/booking-contract.json` — файл очікувань споживача (consumer expectations).
+- `src/api/server.ts` — HTTP-адаптер (`node:http`) до доменного ядра з ЛР 2.
+- `src/api/client.ts` — HTTP-клієнт `BookingsApiClient` для виконання сценарію `create -> get -> cancel`.
+- `src/tests/api.test.ts` — інтеграційні тести API (`201`, `200`, `400`, `404`, `409`).
+- `src/tests/contract-consumer.test.ts` — перевірка очікувань споживача на тестовій відповіді.
+- `src/tests/contract-provider.test.ts` — верифікація реального провайдера за `contracts/booking-contract.json`.
+
+---
+
+## Версії інструментів
+
+- **Node.js:** `v20+` (використовуються вбудовані `node:http`, `node:test`, `fetch`)
+- **TypeScript:** `^5.7.0`
+- **OpenAPI:** `3.1.1`
+
+## Команди локального запуску
+
+```bash
+npm install
+npm run test:domain    # тести ЛР 2 (5 тестів)
+npm run test:saga      # тести ЛР 3 (4 тести)
+npm run evaluate       # багатометриковий розрахунок ЛР 4
+npm run test:api       # тести REST API ЛР 5 (4 тести)
+npm run test:contract  # контрактні тести consumer + provider ЛР 5 (2 тести)
+npm test               # запуск усіх тестів проєкту разом
