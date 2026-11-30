@@ -1,0 +1,23 @@
+C4Container
+    title Container Diagram — CampusRoom
+
+    Person(student, "Студент / Викладач", "Бронює кімнати")
+    Person(admin, "Адміністратор", "Керує кімнатами")
+
+    System_Boundary(c1, "CampusRoom") {
+        Container(spa, "Web Application (SPA)", "React, TypeScript", "Надає інтерфейс пошуку, календаря бронювань та адмін-панелі")
+        Container(api, "Backend API (Modular Monolith)", "Node.js, Express / TypeScript", "Реалізує бізнес-логіку модулів Auth, Rooms, Bookings та ставить завдання на сповіщення")
+        Container(worker, "Notification Worker", "Node.js", "Асинхронно обробляє чергу сповіщень і виконує повторні спроби при збоях")
+        ContainerDb(db, "Primary Database", "PostgreSQL", "Зберігає користувачів, кімнати, бронювання (з перевіркою унікальності слотів) та чергу завдань")
+    }
+
+    System_Ext(sso, "Університетський SSO", "OAuth 2.0 / OIDC")
+    System_Ext(email, "Email-сервіс", "SendGrid / SMTP")
+
+    Rel(student, spa, "Використовує інтерфейс", "HTTPS")
+    Rel(admin, spa, "Використовує адмін-панель", "HTTPS")
+    Rel(spa, api, "Викликає методи API", "HTTPS / JSON (REST)")
+    Rel(api, db, "Читає та записує дані в транзакціях", "TCP / SQL (pg)")
+    Rel(api, sso, "Перевіряє токени доступу", "HTTPS / OIDC")
+    Rel(worker, db, "Зчитує невідправлені сповіщення (Outbox)", "TCP / SQL (pg)")
+    Rel(worker, email, "Відправляє email-сповіщення", "HTTPS / REST API")
