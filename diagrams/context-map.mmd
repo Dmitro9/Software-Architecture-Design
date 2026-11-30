@@ -1,0 +1,7 @@
+flowchart LR
+    RC["Room Catalog Context\n(Supporting)"]
+    BC["Booking Context\n(Core Domain)"]
+    NC["Notification Context\n(Generic)"]
+
+    RC -- "Customer–Supplier\n(дані про кімнати та ремонт)" --> BC
+    BC -- "Published Language\n(BookingCreated, BookingCancelled)" --> NC
